@@ -1,0 +1,806 @@
+﻿@page "/"
+@rendermode @(new InteractiveServerRenderMode(prerender: true))
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
+@inject IWalletRepository Wallets
+@inject ITransactionLogRepository TxLog
+@inject IWalletTransferService TransferSvc
+@inject IJSRuntime JS
+
+<style>
+    :root {
+        --bg: #0b1220;
+        --card: rgba(255,255,255,0.06);
+        --border: rgba(255,255,255,0.12);
+        --text: #e5e7eb;
+        --muted: rgba(229,231,235,0.72);
+        --accent: #22c55e;
+        --danger: #ef4444;
+        --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    .page {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 22px 18px 30px;
+        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+        color: var(--text);
+        text-align: right;
+        background: radial-gradient(1200px 700px at 10% 0%, rgba(34,197,94,0.16), transparent 55%), radial-gradient(900px 500px at 90% 10%, rgba(59,130,246,0.14), transparent 55%), linear-gradient(180deg, #070b12 0%, var(--bg) 100%);
+        border-radius: 18px;
+    }
+
+    .ltr {
+        direction: ltr;
+        text-align: left;
+    }
+
+    .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 12.5px;
+    }
+
+    .topbar {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 6px 4px 14px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .headline {
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+    }
+
+    .sub {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 0 6px rgba(34,197,94,0.12);
+    }
+
+    .status-dotx {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 0 6px rgba(66,2,50,0.52);
+    }
+
+    .brand-text {
+        font-size: 12px;
+        color: rgba(229,231,235,0.9);
+        direction: ltr;
+    }
+
+    .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 14px 0 16px;
+    }
+
+    @@media (max-width: 980px) {
+        .kpis {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @@media (max-width: 560px) {
+        .kpis {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .kpi {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 16px;
+        padding: 12px 14px;
+        box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .kpi-value {
+        margin-top: 8px;
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+    .ok {
+        color: var(--accent);
+    }
+
+    .bad {
+        color: #fb7185;
+    }
+
+    .sep {
+        color: rgba(229,231,235,0.35);
+        margin: 0 6px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    @@media (max-width: 980px) {
+        .grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 14px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .card-title {
+        font-size: 14px;
+        font-weight: 900;
+    }
+
+    .card-sub {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .quick {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .table-wrap {
+        overflow: auto;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.10);
+        background: rgba(0,0,0,0.12);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .table thead th {
+            text-align: right;
+            padding: 10px 10px;
+            font-size: 12px;
+            color: rgba(229,231,235,0.88);
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.10);
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 10px 10px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            font-size: 13px;
+            white-space: nowrap;
+            color:white;
+        }
+
+        .table tbody tr:hover td {
+            background: rgba(255,255,255,0.04);
+        }
+
+    .num {
+        text-align: left;
+        direction: ltr;
+    }
+
+    .row-click {
+        cursor: pointer;
+    }
+
+    .pick-hint {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .pill2 {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.10);
+        font-size: 12px;
+        color: rgba(229,231,235,0.9);
+    }
+
+    .form {
+        display: grid;
+        gap: 10px;
+    }
+
+    .field label {
+        display: block;
+        font-size: 12px;
+        color: rgba(229,231,235,0.88);
+        margin-bottom: 6px;
+    }
+
+    .input, .select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(0,0,0,0.18);
+        color: rgba(229,231,235,0.92);
+        outline: none;
+        font-size: 13px;
+        direction: ltr;
+        text-align: left;
+        transition: box-shadow 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+
+        .input:focus, .select:focus {
+            border-color: rgba(34,197,94,0.55);
+            box-shadow: 0 0 0 5px rgba(34,197,94,0.18);
+            transform: translateY(-1px);
+        }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        border: 1px solid rgba(34,197,94,0.70);
+        background: linear-gradient(180deg, rgba(34,197,94,0.92), rgba(34,197,94,0.78));
+        color: #06220f;
+        padding: 10px 14px;
+        border-radius: 14px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: transform 80ms ease, opacity 120ms ease;
+    }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+    .ghost, .chip {
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.06);
+        color: rgba(229,231,235,0.92);
+        padding: 10px 12px;
+        border-radius: 14px;
+        cursor: pointer;
+        font-weight: 750;
+        transition: background 120ms ease, transform 80ms ease;
+    }
+
+    .chip {
+        padding: 8px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+    }
+
+        .ghost:hover, .chip:hover {
+            background: rgba(255,255,255,0.10);
+        }
+
+        .ghost:active, .chip:active {
+            transform: translateY(1px);
+        }
+
+    .validation {
+        font-size: 12px;
+        color: #fca5a5;
+    }
+
+    .alert {
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.14);
+        padding: 12px 12px;
+        background: rgba(0,0,0,0.18);
+    }
+
+        .alert.ok {
+            border-color: rgba(34,197,94,0.35);
+            background: rgba(34,197,94,0.10);
+        }
+
+        .alert.bad {
+            border-color: rgba(239,68,68,0.35);
+            background: rgba(239,68,68,0.10);
+        }
+
+    .alert-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .icon {
+        font-size: 18px;
+    }
+
+    .alert-title {
+        font-weight: 900;
+    }
+
+    .alert-body {
+        margin-top: 8px;
+        color: rgba(229,231,235,0.90);
+        font-size: 13px;
+    }
+
+    .tx {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .toast {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        font-size: 12px;
+        color: rgba(229,231,235,0.9);
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.14);
+        font-size: 12px;
+        background: rgba(255,255,255,0.06);
+    }
+
+        .badge.ok {
+            border-color: rgba(34,197,94,0.45);
+            background: rgba(34,197,94,0.14);
+            color: rgba(229,231,235,0.92);
+        }
+
+        .badge.bad {
+            border-color: rgba(239,68,68,0.45);
+            background: rgba(239,68,68,0.14);
+            color: rgba(229,231,235,0.92);
+        }
+
+    .raw {
+        margin-right: 10px;
+        opacity: .55;
+        font-size: 11px;
+    }
+</style>
+
+<div class="page" dir="rtl">
+    <div class="topbar">
+        <div class="title">
+            <div class="headline">داشبورد انتقال کیف پول</div> 
+            <div class="brand">
+                <span class="status-dotx"></span>
+                <span class="brand-text">برنامه نویس • شاهین کشانی</span>
+            </div>
+            <div class="sub">دمو‌ی انتقال درون‌حافظه‌ای — اتمی و امن در حالت همزمانی</div>
+        </div>
+        <div class="brand">
+            <span class="status-dot"></span>
+            <span class="brand-text">Blazor Server • In-Memory</span>
+        </div>
+    </div>
+
+    <div class="kpis">
+        <div class="kpi">
+            <div class="kpi-label">تعداد کیف پول‌ها</div>
+            <div class="kpi-value">@_wallets.Count</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">جمع کل موجودی‌ها</div>
+            <div class="kpi-value ltr">@_totalBalance.ToString("N2")</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">موفق / ناموفق (۵۰ اخیر)</div>
+            <div class="kpi-value">
+                <span class="ok">@_successCount</span>
+                <span class="sep">/</span>
+                <span class="bad">@_failCount</span>
+            </div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">آخرین به‌روزرسانی</div>
+            <div class="kpi-value ltr">@_lastRefreshLocal</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">کیف پول‌ها</div>
+                    <div class="card-sub">@_wallets.Count مورد • برای انتخاب سریع، روی ردیف کلیک کن</div>
+                </div>
+                <button class="ghost" type="button" @onclick="RefreshData">به‌روزرسانی</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>شناسه</th>
+                            <th class="num">موجودی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var w in _wallets)
+                        {
+                            <tr class="row-click" @onclick="() => PickWallet(w.WalletId)">
+                                <td class="mono ltr">@w.WalletId</td>
+                                <td class="num ltr">@w.Balance.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pick-hint">
+                <span class="pill2">کلیک ۱: مبدا</span>
+                <span class="pill2">کلیک ۲: مقصد</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">ثبت انتقال</div>
+                    <div class="card-sub">انتقال وجه بین دو کیف پول (مقصد = مبدا غیرفعال می‌شود)</div>
+                </div>
+                <div class="quick">
+                    <button class="chip" type="button" @onclick="() => Quick(0, 1)">۱↔۲</button>
+                    <button class="chip" type="button" @onclick="() => Quick(0, 2)">۱↔۳</button>
+                    <button class="chip" type="button" @onclick="() => Quick(1, 2)">۲↔۳</button>
+                </div>
+            </div>
+
+            <EditForm Model="@_model" OnValidSubmit="OnTransfer" FormName="transferForm" Enhance="false">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="validation" />
+
+                <div class="form">
+                    <div class="field">
+                        <label>از کیف پول</label>
+                        <InputSelect class="select" TValue="Guid ?" @bind-Value="_model.FromWalletId">
+                            <option value="">انتخاب کنید...</option>
+                            @foreach (var w in _wallets)
+                            {
+                                <option value="@w.WalletId">@w.WalletId</option>
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <div class="field">
+                        <label>به کیف پول</label>
+                        <InputSelect class="select" TValue="Guid ?" @bind-Value="_model.ToWalletId">
+                            <option value="">انتخاب کنید...</option>
+                            @foreach (var w in _wallets)
+                            {
+                                if (_model.FromWalletId.HasValue && _model.FromWalletId.Value == w.WalletId)
+                                {
+                                    <option value="@w.WalletId" disabled>@w.WalletId</option>
+                                }
+                                else
+                                {
+                                    <option value="@w.WalletId">@w.WalletId</option>
+                                }
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <div class="field">
+                        <label>مبلغ</label>
+                        <InputNumber class="input ltr" TValue="decimal" @bind-Value="_model.Amount" />
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn" type="submit" disabled="@_submitting">
+                            @(_submitting ? "در حال انتقال..." : "انجام انتقال")
+                        </button>
+
+                        <button class="ghost" type="button" @onclick="Swap"
+                                disabled="@(_model.FromWalletId is null || _model.ToWalletId is null)">
+                            جابجایی مبدا/مقصد
+                        </button>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(_message))
+                    {
+                        <div class="alert @(_isSuccess ? "ok" : "bad")">
+                            <div class="alert-head">
+                                <span class="icon">@(_isSuccess ? "✅" : "⚠️")</span>
+                                <div class="alert-title">@(_isSuccess ? "انتقال موفق" : "انتقال ناموفق")</div>
+                            </div>
+                            <div class="alert-body">@_message</div>
+
+                            @if (_lastTxId.HasValue)
+                            {
+                                <div class="tx">
+                                    <span class="muted">TxId:</span>
+                                    <span class="mono ltr">@_lastTxId</span>
+                                    <button class="chip" type="button" @onclick="CopyTx">کپی</button>
+                                    @if (!string.IsNullOrWhiteSpace(_copyToast))
+                                    {
+                                        <span class="toast">@_copyToast</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </EditForm>
+        </section>
+    </div>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">تراکنش‌های اخیر</div>
+                <div class="card-sub">۵۰ مورد آخر</div>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width:180px;">زمان</th>
+                        <th>TxId</th>
+                        <th>از</th>
+                        <th>به</th>
+                        <th class="num" style="width:120px;">مبلغ</th>
+                        <th style="width:150px;">وضعیت</th>
+                        <th>علت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in _transactions)
+                    {
+                        <tr class="zebra">
+                            <td class="ltr">@t.LocalTimeText</td>
+                            <td class="mono ltr">@t.TransactionId</td>
+                            <td class="mono ltr">@t.FromWalletId</td>
+                            <td class="mono ltr">@t.ToWalletId</td>
+                            <td class="num ltr">@t.Amount.ToString("N2")</td>
+                            <td>
+                                <span class="badge @(t.IsSuccess ? "ok" : "bad")">
+                                    @(t.IsSuccess ? "موفق" : "ناموفق")
+                                </span>
+                                <span class="raw ltr">raw=@t.RawStatus</span>
+                            </td>
+                            <td class="muted">@t.Reason</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+    window.__copyText = async (text) => {
+        try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+    };
+</script>
+
+@code {
+    private List<WalletRow> _wallets = new();
+    private List<TxRow> _transactions = new();
+
+    private TransferFormModel _model = new();
+    private string? _message;
+    private bool _isSuccess;
+    private bool _submitting;
+
+    private decimal _totalBalance;
+    private int _successCount;
+    private int _failCount;
+    private string _lastRefreshLocal = "-";
+
+    private Guid? _lastTxId;
+    private string? _copyToast;
+
+    private int _pickStep = 0;
+
+    protected override void OnInitialized()
+    {
+        RefreshData();
+
+        if (_wallets.Count >= 2)
+        {
+            _model.FromWalletId ??= _wallets[0].WalletId;
+            _model.ToWalletId ??= _wallets[1].WalletId;
+        }
+    }
+
+    private void RefreshData()
+    {
+        _wallets = Wallets.GetAll()
+            .Select(w => new WalletRow(w.WalletId, w.Balance))
+            .ToList();
+
+        _transactions = TxLog.GetRecent(50)
+            .Select(t =>
+            {
+                var statusText = (t.Status.ToString() ?? "").Trim();
+                var isSuccess =
+                    statusText.Equals("Succeeded", StringComparison.OrdinalIgnoreCase) ||
+                    statusText.Equals("Success", StringComparison.OrdinalIgnoreCase) ||
+                    statusText.Equals("Ok", StringComparison.OrdinalIgnoreCase) ||
+                    statusText.Equals("Completed", StringComparison.OrdinalIgnoreCase);
+
+                return new TxRow(
+                    TransactionId: t.TransactionId,
+                    FromWalletId: t.FromWalletId,
+                    ToWalletId: t.ToWalletId,
+                    Amount: t.Amount,
+                    IsSuccess: isSuccess,
+                    Reason: string.IsNullOrWhiteSpace(t.FailureReason) ? "-" : t.FailureReason,
+                    LocalTimeText: t.TimestampUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
+                    RawStatus: statusText
+                );
+            })
+            .ToList();
+
+        _totalBalance = _wallets.Sum(x => x.Balance);
+        _successCount = _transactions.Count(x => x.IsSuccess);
+        _failCount = _transactions.Count - _successCount;
+        _lastRefreshLocal = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        _copyToast = null;
+    }
+
+    private void PickWallet(Guid id)
+    {
+        if (_pickStep % 2 == 0)
+            _model.FromWalletId = id;
+        else
+            _model.ToWalletId = id;
+
+        _pickStep++;
+    }
+
+    private void Quick(int a, int b)
+    {
+        if (_wallets.Count <= Math.Max(a, b)) return;
+        _model.FromWalletId = _wallets[a].WalletId;
+        _model.ToWalletId = _wallets[b].WalletId;
+    }
+
+    private void Swap()
+    {
+        var tmp = _model.FromWalletId;
+        _model.FromWalletId = _model.ToWalletId;
+        _model.ToWalletId = tmp;
+    }
+
+    private async Task CopyTx()
+    {
+        _copyToast = null;
+        if (_lastTxId is null) return;
+
+        var ok = await JS.InvokeAsync<bool>("__copyText", _lastTxId.Value.ToString());
+        _copyToast = ok ? "کپی شد" : "کپی ناموفق";
+
+        await Task.Delay(1200);
+        _copyToast = null;
+        StateHasChanged();
+    }
+
+    private void OnTransfer()
+    {
+        _submitting = true;
+        _message = null;
+        _lastTxId = null;
+
+        try
+        {
+            if (_model.FromWalletId is null || _model.ToWalletId is null)
+            {
+                _isSuccess = false;
+                _message = "مبدا و مقصد را انتخاب کنید.";
+                return;
+            }
+
+            if (_model.FromWalletId.Value == _model.ToWalletId.Value)
+            {
+                _isSuccess = false;
+                _message = "کیف پول مبدا و مقصد نمی‌توانند یکسان باشند.";
+                return;
+            }
+
+            var result = TransferSvc.TransferDetailed(_model.FromWalletId.Value, _model.ToWalletId.Value, _model.Amount);
+
+            _isSuccess = result.Succeeded;
+            _lastTxId = result.TransactionId;
+
+            _message = result.Succeeded
+                ? "انتقال با موفقیت انجام شد."
+                : $"انتقال انجام نشد ({result.FailureReason}).";
+
+            RefreshData();
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private sealed record WalletRow(Guid WalletId, decimal Balance);
+
+    private sealed record TxRow(
+        Guid TransactionId,
+        Guid FromWalletId,
+        Guid ToWalletId,
+        decimal Amount,
+        bool IsSuccess,
+        string Reason,
+        string LocalTimeText,
+        string RawStatus);
+
+    private sealed class TransferFormModel
+    {
+        public Guid? FromWalletId { get; set; }
+        public Guid? ToWalletId { get; set; }
+        public decimal Amount { get; set; } = 10m;
+    }
+}

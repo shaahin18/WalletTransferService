@@ -1,0 +1,54 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.11205.157 d18.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WalletTransferService.Domain", "src\WalletTransferService.Domain\WalletTransferService.Domain.csproj", "{D0A4F88D-2B9C-4D47-9A0F-DC6B17A3B8E4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WalletTransferService.Application", "src\WalletTransferService.Application\WalletTransferService.Application.csproj", "{11CB9E7C-6A6B-4C44-A7FD-3F7E9BB1C02A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WalletTransferService.Infrastructure", "src\WalletTransferService.Infrastructure\WalletTransferService.Infrastructure.csproj", "{C33C2B25-41E7-4C1E-AF2B-8AC4A9EB777B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WalletTransferService.Api", "src\WalletTransferService.Api\WalletTransferService.Api.csproj", "{6D13A0F2-DC08-4F2F-9A3B-1F6B3AB9C4C1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WalletTransferService.Blazor", "src\WalletTransferService.Blazor\WalletTransferService.Blazor.csproj", "{B1E1A0A5-AB6F-4E0F-AB7B-4AF5A7C4BCE0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WalletTransferService.Tests", "tests\WalletTransferService.Tests\WalletTransferService.Tests.csproj", "{9B3C8E15-6C80-4B18-B6C1-EC7C6FB6A7C8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D0A4F88D-2B9C-4D47-9A0F-DC6B17A3B8E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D0A4F88D-2B9C-4D47-9A0F-DC6B17A3B8E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D0A4F88D-2B9C-4D47-9A0F-DC6B17A3B8E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D0A4F88D-2B9C-4D47-9A0F-DC6B17A3B8E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11CB9E7C-6A6B-4C44-A7FD-3F7E9BB1C02A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11CB9E7C-6A6B-4C44-A7FD-3F7E9BB1C02A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11CB9E7C-6A6B-4C44-A7FD-3F7E9BB1C02A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11CB9E7C-6A6B-4C44-A7FD-3F7E9BB1C02A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C33C2B25-41E7-4C1E-AF2B-8AC4A9EB777B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C33C2B25-41E7-4C1E-AF2B-8AC4A9EB777B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C33C2B25-41E7-4C1E-AF2B-8AC4A9EB777B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C33C2B25-41E7-4C1E-AF2B-8AC4A9EB777B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6D13A0F2-DC08-4F2F-9A3B-1F6B3AB9C4C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6D13A0F2-DC08-4F2F-9A3B-1F6B3AB9C4C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6D13A0F2-DC08-4F2F-9A3B-1F6B3AB9C4C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6D13A0F2-DC08-4F2F-9A3B-1F6B3AB9C4C1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1E1A0A5-AB6F-4E0F-AB7B-4AF5A7C4BCE0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1E1A0A5-AB6F-4E0F-AB7B-4AF5A7C4BCE0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1E1A0A5-AB6F-4E0F-AB7B-4AF5A7C4BCE0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1E1A0A5-AB6F-4E0F-AB7B-4AF5A7C4BCE0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9B3C8E15-6C80-4B18-B6C1-EC7C6FB6A7C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9B3C8E15-6C80-4B18-B6C1-EC7C6FB6A7C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9B3C8E15-6C80-4B18-B6C1-EC7C6FB6A7C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9B3C8E15-6C80-4B18-B6C1-EC7C6FB6A7C8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {65D3D5DF-D8E4-4EEF-A387-7C53802D8494}
+	EndGlobalSection
+EndGlobal
