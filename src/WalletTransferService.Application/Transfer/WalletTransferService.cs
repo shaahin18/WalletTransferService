@@ -80,6 +80,7 @@ public sealed class WalletTransferService : IWalletTransferService
         return result;
     }
 
+
     private void WriteLog(Guid txId, Guid from, Guid to, decimal amount, DateTimeOffset ts, TransactionStatus status, string? failureReason)
     {
         _txLog.Add(new TransactionRecord(
